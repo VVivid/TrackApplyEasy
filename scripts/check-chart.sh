@@ -32,5 +32,6 @@ assert 'Path(`/mcp`)' not in text and 'PathPrefix(`/mcp`)' not in text
 assert 'entryPoints: [websecure]' in text and 'entryPoints: [platform-tls]' in text
 assert 'helm.sh/resource-policy: keep' in text
 assert 'allowPrivilegeEscalation: false' in text
+assert 'TRACK_API_KEYS_FILE' in text
 print('Chart safety and negative configuration checks passed.')
 PY

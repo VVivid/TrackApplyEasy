@@ -36,7 +36,7 @@ func run() error {
 	listen := flag.String("listen", ":8090", "HTTP listen address")
 	enroll := flag.String("enroll-file", "", "Read protected JSON {issuer,subject,label} and enroll owner; exit")
 	keygen := flag.String("keygen-file", "", "Create protected session keyring file; exit")
-	prepareSource := flag.String("prepare-secrets-source", "", "Copy the two mounted secret files to an owner-only runtime directory; exit")
+	prepareSource := flag.String("prepare-secrets-source", "", "Copy the mounted secret files to an owner-only runtime directory; exit")
 	prepareDest := flag.String("prepare-secrets-dest", "", "Destination for secret preparation")
 	flag.Parse()
 	if *prepareSource != "" {
@@ -46,8 +46,11 @@ func run() error {
 		if err := os.MkdirAll(*prepareDest, 0700); err != nil {
 			return err
 		}
-		for _, name := range []string{"client-secret", "session-keys.json"} {
+		for _, name := range []string{"client-secret", "session-keys.json", "api-keys.json"} {
 			f, err := os.Open(filepath.Join(*prepareSource, name))
+			if name == "api-keys.json" && errors.Is(err, os.ErrNotExist) {
+				continue // API keys are optional.
+			}
 			if err != nil {
 				return fmt.Errorf("secret input unavailable")
 			}
