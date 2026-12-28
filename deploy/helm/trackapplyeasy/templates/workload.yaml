@@ -48,6 +48,7 @@ spec:
             - { name: TRACK_WEB_CLIENT_ID, value: {{ .Values.identity.webClientID | quote }} }
             - { name: TRACK_WEB_CLIENT_SECRET_FILE, value: /runtime-secrets/client-secret }
             - { name: TRACK_SESSION_KEYS_FILE, value: /runtime-secrets/session-keys.json }
+            - { name: TRACK_API_KEYS_FILE, value: /runtime-secrets/api-keys.json }
             - { name: TRACK_API_AUDIENCE, value: "https://work.vvivid.dev/api/v1" }
             - { name: TRACK_MCP_MODE, value: gateway }
             - { name: TRACK_MCP_RESOURCE, value: {{ .Values.mcp.resource | quote }} }

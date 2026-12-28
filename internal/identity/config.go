@@ -22,6 +22,7 @@ type Config struct {
 	MCPClients                                        []string
 	GatewayJWKSFile                                   string
 	Keys                                              *Keyring
+	APIKeys                                           []APIKey
 }
 
 func LoadConfig() (Config, error) {
@@ -50,6 +51,10 @@ func LoadConfig() (Config, error) {
 	if err != nil {
 		return c, err
 	}
+	c.APIKeys, err = loadAPIKeys(os.Getenv("TRACK_API_KEYS_FILE"))
+	if err != nil {
+		return c, fmt.Errorf("API keys: %w", err)
+	}
 	return c, c.Validate()
 }
 
@@ -77,6 +82,9 @@ func (c Config) Validate() error {
 		if !identifier(v) || v == c.WebClientID || slices.Contains(c.MCPClients[:i], v) {
 			return fmt.Errorf("distinct explicit MCP clients required")
 		}
+	}
+	if err := validateAPIKeys(c.APIKeys); err != nil {
+		return err
 	}
 	u, err := secureURL(c.MCPResource)
 	if err != nil || !strings.HasSuffix(u.Path, "/mcp") {

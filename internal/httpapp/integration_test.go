@@ -62,7 +62,11 @@ func newFixture(t *testing.T, browser bool) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg := identity.Config{Origins: []string{origin}, Issuer: p.URL(), WebClientID: "track-web", WebClientSecret: "synthetic-secret", APIAudience: origin + "/api/v1", MCPMode: "direct", MCPResource: origin + "/mcp", MCPAudience: origin + "/mcp", MCPClients: []string{"track-test"}, Keys: keys}
+	cfg := identity.Config{Origins: []string{origin}, Issuer: p.URL(), WebClientID: "track-web", WebClientSecret: "synthetic-secret", APIAudience: origin + "/api/v1", MCPMode: "direct", MCPResource: origin + "/mcp", MCPAudience: origin + "/mcp", MCPClients: []string{"track-test"}, Keys: keys, APIKeys: []identity.APIKey{
+		{Name: "writer", Subject: "test-subject", Scopes: []string{store.Read, store.Write}, SHA256: digest(writerKey)},
+		{Name: "reader", Subject: "test-subject", Scopes: []string{store.Read}, SHA256: digest(readerKey)},
+		{Name: "stranger", Subject: "not-enrolled", Scopes: []string{store.Read}, SHA256: digest(strangerKey)},
+	}}
 	auth, err := identity.New(t.Context(), cfg, s)
 	if err != nil {
 		t.Fatal(err)

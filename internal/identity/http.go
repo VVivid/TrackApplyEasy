@@ -30,8 +30,27 @@ func (m *Manager) RestrictOrigin(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+// Browser authorizes /api/v1. A person has a session cookie and CSRF token; a
+// program has an API key. A request with an Authorization header never falls
+// back to the cookie. Browsers do not send that header by themselves, so a key
+// needs no CSRF token.
 func (m *Manager) Browser(scope string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if headers := r.Header.Values("Authorization"); len(headers) > 0 {
+			p, err := m.apiKey(r.Context(), headers)
+			switch {
+			case errors.Is(err, ErrUnavailable):
+				http.Error(w, "Temporarily unavailable. Please retry.", 503)
+			case err != nil:
+				http.Error(w, "API key is not valid.", 401)
+			case p.Actor.Require(scope) != nil:
+				http.Error(w, "Permission denied.", 403)
+			default:
+				next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), principalKey{}, p)))
+			}
+			return
+		}
 		p, csrf, err := m.browser(w, r)
 		if err != nil {
 			authError(w, err)
